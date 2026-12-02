@@ -225,16 +225,19 @@ describe('MemoryEditor — XSS sanitization (B3)', () => {
     // DOM. Regression: a body containing `<script>alert(1)</script>`
     // must NOT survive the preview render.
     //
-    // We can't assert DOMPurify's literal output here — the DOMPurify
-    // README explicitly warns that combining it with happy-dom
-    // (our Vitest env) is "currently not recommended and will
-    // likely lead to XSS" because happy-dom's HTML parser doesn't
-    // match a real browser. Instead, we assert the wiring contract:
-    // the editor must pass a `:sanitize` function that is NOT the
-    // identity mapping (`(html) => html`). md-editor-v3's default
-    // sanitize is exactly that identity mapping; replacing it with
-    // DOMPurify.sanitize is the only thing standing between a
-    // stored XSS payload and the preview DOM.
+    // We can't assert DOMPurify's literal output here — happy-dom's
+    // HTML parser doesn't match a real browser's, so a `<script>`
+    // survives sanitization under it regardless of the sanitiser.
+    // `MemoryEditorSanitization.spec.ts` runs the same component in
+    // jsdom and asserts what the browser would actually render; this
+    // file covers the wiring under the repo's default environment.
+    //
+    // So we assert the wiring contract: the editor must pass a
+    // `:sanitize` function that is NOT the identity mapping
+    // (`(html) => html`). md-editor-v3's default sanitize is exactly
+    // that identity mapping; replacing it with DOMPurify.sanitize is
+    // the only thing standing between a stored XSS payload and the
+    // preview DOM.
     it('does not pass the identity mapping as the :sanitize prop', async () => {
         const wrapper = mount(MemoryEditor, { props: {} })
         const editor = wrapper.find('[data-testid="md-editor-stub"]')
