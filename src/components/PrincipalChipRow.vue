@@ -16,7 +16,7 @@ const principals = usePrincipalsStore()
 
 onMounted(() => {
     if (principals.principals.length === 0) {
-        principals.loadPrincipals()
+        void principals.loadPrincipals()
     }
 })
 

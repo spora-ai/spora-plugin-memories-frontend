@@ -40,7 +40,11 @@ export function matchPluginPath(path: string): PluginRouteMatch | null {
     if (!path.startsWith(PLUGIN_PREFIX)) {
         return null
     }
-    const residual = path.slice(PLUGIN_PREFIX.length).replace(/^\/+/, '').replace(/\/+$/, '')
+    // Trim slashes without a quantified-end regex (S8786: super-linear
+    // backtracking on a trailing `/+`).
+    let residual = path.slice(PLUGIN_PREFIX.length)
+    while (residual.startsWith('/')) residual = residual.slice(1)
+    while (residual.endsWith('/')) residual = residual.slice(0, -1)
     const segments = residual === '' ? [] : residual.split('/')
 
     if (segments.length === 0) {
